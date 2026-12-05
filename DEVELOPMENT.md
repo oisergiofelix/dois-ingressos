@@ -10,15 +10,15 @@ Projeto DEV: `appgprj_6b1458a1f89c8191ab079f57b5489e0c`. Publicação inicial co
 
 O acesso fica privado no ChatGPT Sites para o proprietário. O navegador do celular pode pedir a entrada na conta ChatGPT que é dona do projeto. Dentro do app não há cadastro ou senha de teste.
 
-O Worker ativa as APIs de teste apenas quando o ambiente desse Site tem `DOIS_INGRESSOS_HOSTED_DEV=1`. Não configure essa variável no projeto original. Os registros ficam no banco do DEV, não no histórico real. O build usa a mesma interface do projeto; duas resenhas e o redesenho ainda fazem parte das próximas etapas.
+O Worker ativa as APIs de teste apenas quando o ambiente desse Site tem `DOIS_INGRESSOS_HOSTED_DEV=1`. Não configure essa variável no projeto original. Os registros ficam no banco do DEV, não no histórico real. O build usa a nova interface do projeto, com perfis, sessões, resenhas separadas, revelação e comparação anotada. A cobertura editorial inicial contém três críticas de Parasita.
 
 Atualizações exigem build e publicação de uma nova versão nesse projeto DEV. Este ambiente ainda não é um pipeline automático de preview por PR. Nunca publique este checkout no projeto de produção.
 
 ## O que este modo oferece
 
-O modo `dev:mobile` serve a interface atual com catálogo público e APIs locais de teste. Não usa credenciais, Supabase ou o banco do site publicado. Uma faixa DEV identifica a interface. Este é o ponto de partida anterior ao redesenho.
+O modo `dev:mobile` serve a nova interface com catálogo público e APIs locais de teste. Não usa credenciais, Supabase ou o banco do site publicado. Uma faixa DEV identifica a interface. A interface nova é a versão em validação.
 
-O histórico de teste fica em `.sites-runtime/dev/state.json`, ignorado pelo Git. Os aparelhos conectados ao mesmo servidor compartilham esse histórico. O perfil de teste atual é genérico; os dois perfis individuais serão implementados na etapa correspondente do plano.
+O histórico atual fica em `.sites-runtime/dev/ritual.sqlite`, ignorado pelo Git. O arquivo v1 `.sites-runtime/dev/state.json` é preservado para migração. Os aparelhos conectados ao mesmo servidor compartilham esse histórico. Os perfis são Sérgio e Alissa. A seleção fica salva por aparelho. O novo fluxo usa a API de registros do ritual.
 
 O adaptador é ativado somente com `DOIS_INGRESSOS_DEV=1`, somente no servidor de desenvolvimento. Ele não entra como API no build de produção. Simula o contrato usado pelo frontend, inclusive revisões/conflitos, mas não substitui testes das APIs reais, da hospedagem ou da autenticação legada.
 
@@ -41,13 +41,13 @@ Para testar fora da rede ou sem o Mac ligado, use uma implantação Dev separada
 
 ## Reiniciar os dados
 
-Pare o servidor e remova apenas `.sites-runtime/dev/state.json`. Limpe os dados do site de teste no navegador se houver alterações pendentes antigas. Não apague dados de produção nem importe o histórico real neste modo.
+Para começar uma base local descartável vazia, pare o servidor e faça uma cópia de segurança de `.sites-runtime/dev/` antes de substituir os arquivos. Limpe os dados do site de teste no navegador se houver alterações pendentes antigas. Não apague dados de produção nem importe o histórico real neste modo.
 
 ## Verificar
 
 - A página deve mostrar a faixa DEV e carregar os filmes.
-- `/api/account` deve identificar `isolated-dev` e permitir edição de teste.
-- `/api/state` começa vazio e muda após uma ação persistida.
+- `/api/ritual?profile=p1` entrega os registros de Sérgio, ocultando o texto de Alissa até a revelação.
+- `/api/ritual/record?profile=p1` salva um registro com revisão própria.
 - Uma gravação com revisão antiga retorna 409 sem sobrescrever a nova.
 - Ao reiniciar o servidor, o estado confirmado deve permanecer.
 - Nunca copie arquivos `.dev.vars`, `.env` ou dados de produção para o repositório.

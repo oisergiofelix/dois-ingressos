@@ -1,5 +1,6 @@
 import catalog from '../catalog/movies.json';
 import { blankState, validateState } from '../app/server/state-model';
+import { ritualApi } from './ritual-api';
 
 const ids = new Set(catalog.map(movie => movie.id));
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), {
@@ -10,6 +11,7 @@ const json = (data: unknown, status = 200) => new Response(JSON.stringify(data),
 // Its DB binding belongs to that Site; no production URL or credentials are used.
 export async function hostedDevApi(request: Request, db: D1Database): Promise<Response> {
   const path = new URL(request.url).pathname;
+  if (path.startsWith('/api/ritual')) return ritualApi(request, db);
   if (request.method === 'GET' && path === '/api/account') return json({
     canEdit: true, isOwner: true, signedIn: true, accountKey: 'hosted-dev',
     displayName: 'Teste', roomName: 'Desenvolvimento',

@@ -14,9 +14,9 @@ O site publicado continua separado do desenvolvimento. Aprovar o diagnóstico n�
 - [x] Instalar dependências para desenvolvimento com Node 22.
 - [x] Criar modo de teste explícito, separado dos dados de produção.
 - [ ] Confirmar acesso pelo celular e o primeiro salvamento de teste.
-- [ ] Definir endereço persistente caso o teste precise funcionar sem o Mac ligado ou fora do Wi-Fi.
+- [x] Publicar endereço persistente para teste sem o Mac ligado ou fora do Wi-Fi.
 
-Em preparação: DEV externo em projeto Sites e banco próprios, com proteção de acesso da plataforma. A confirmação do deploy e o endereço ficarão em DEVELOPMENT.md.
+DEV externo publicado em projeto Sites e banco próprios, com proteção de acesso da plataforma. Endereço e identificação da versão em DEVELOPMENT.md.
 
 Entregável: interface atual acessível no celular, com faixa DEV, catálogo e histórico de teste persistente. O adaptador local simula as APIs usadas pela interface e não acessa D1 nem Supabase. Não representa validação das APIs de produção. Instruções em DEVELOPMENT.md.
 

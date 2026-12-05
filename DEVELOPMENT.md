@@ -2,7 +2,11 @@
 
 ## Ambiente externo
 
-O DEV hospedado tem projeto Sites e banco D1 separados. Ele não depende do Mac, de servidor local ou da rede Wi-Fi. O endereço HTTPS será registrado abaixo após a publicação confirmada.
+O DEV hospedado tem projeto Sites e banco D1 separados. Ele não depende do Mac, de servidor local ou da rede Wi-Fi.
+
+Endereço: https://dois-ingressos-dev.parasergiofelix.chatgpt.site
+
+Projeto DEV: `appgprj_6b1458a1f89c8191ab079f57b5489e0c`. Publicação inicial confirmada em 5 de dezembro de 2026, versão 1, commit Sites `51c198d8f4d19becee12fbe3e4bb136eea3f5376`.
 
 O acesso fica privado no ChatGPT Sites para o proprietário. O navegador do celular pode pedir a entrada na conta ChatGPT que é dona do projeto. Dentro do app não há cadastro ou senha de teste.
 

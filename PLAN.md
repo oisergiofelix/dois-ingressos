@@ -2,9 +2,9 @@
 
 Atualizado em 5 de dezembro de 2026.
 
-## Entrega em implementação
+## Primeira entrega publicada no DEV
 
-O primeiro ciclo funcional foi implementado para validação no DEV. Perfis Sérgio e Alissa, nova navegação, resenhas individuais, revelação, conflitos por registro e comparação anotada. A seleção editorial inicial cobre Parasita com três fontes verificadas. As caixas abaixo indicam implementação no DEV, não aprovação do casal nem migração de produção.
+O primeiro ciclo funcional foi publicado na versão 2 para validação no DEV. Perfis Sérgio e Alissa, nova navegação, resenhas individuais, revelação, conflitos por registro e comparação anotada. A seleção editorial inicial cobre Parasita com três fontes verificadas. As caixas abaixo indicam implementação no DEV, não aprovação do casal nem migração de produção.
 
 
 ## Objetivo
@@ -122,7 +122,7 @@ Aceite: hierarquia e leitura funcionam no celular real. Controles principais con
 - [ ] Corrigir o que atrapalhar o ritual, sem adicionar streaks, feed social ou gamificação desnecessária.
 - [ ] Executar testes de dados e integração, build e verificação visual dos fluxos finais.
 - [ ] Revisar diff, migração, configuração e ausência de segredos/dados privados no Git.
-- [ ] Publicar uma versão de validação separada e conferir no celular.
+- [x] Publicar uma versão de validação separada e conferir em largura de celular no navegador. Falta a validação do casal nos aparelhos reais.
 - [ ] Aplicar migração e publicar em produção com backup e rollback preparados.
 - [ ] Confirmar leitura, escrita e sincronização em dois aparelhos.
 

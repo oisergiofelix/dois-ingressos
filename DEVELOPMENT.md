@@ -8,6 +8,8 @@ Endereço: https://dois-ingressos-dev.parasergiofelix.chatgpt.site
 
 Projeto DEV: `appgprj_6b1458a1f89c8191ab079f57b5489e0c`. Publicação inicial confirmada em 5 de dezembro de 2026, versão 1, commit Sites `51c198d8f4d19becee12fbe3e4bb136eea3f5376`.
 
+Versão 2 publicada com sucesso em 5 de dezembro de 2026. Commit Sites `e87b29fa8b431b7aea830174c2dbfbf9ee2211c6`, código GitHub `918a99e9d1d136ae733b51285da07f001d96aa46`. Inclui o novo ritual com Sérgio e Alissa. A tabela `ritual_records` foi adicionada pela migração 0002. O banco v1 do DEV foi copiado antes da mudança para um arquivo privado local ignorado pelo Git. O banco original não foi acessado nem migrado.
+
 O acesso fica privado no ChatGPT Sites para o proprietário. O navegador do celular pode pedir a entrada na conta ChatGPT que é dona do projeto. Dentro do app não há cadastro ou senha de teste.
 
 O Worker ativa as APIs de teste apenas quando o ambiente desse Site tem `DOIS_INGRESSOS_HOSTED_DEV=1`. Não configure essa variável no projeto original. Os registros ficam no banco do DEV, não no histórico real. O build usa a nova interface do projeto, com perfis, sessões, resenhas separadas, revelação e comparação anotada. A cobertura editorial inicial contém três críticas de Parasita.

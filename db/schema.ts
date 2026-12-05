@@ -1,5 +1,10 @@
 import { integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
+export const ritualRecords = sqliteTable('ritual_records', {
+ id: text('id').primaryKey(), kind: text('kind').notNull(), revision: integer('revision').notNull(),
+ payload: text('payload').notNull(), updatedAt: text('updated_at').notNull(), lastMutationId: text('last_mutation_id').notNull(),
+});
+
 export const catalogMovies = sqliteTable('catalog_movies', {
  id: integer('id').primaryKey(), payload: text('payload').notNull(),
 });

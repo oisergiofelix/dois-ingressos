@@ -1,5 +1,15 @@
 # Desenvolvimento no celular
 
+## Ambiente externo
+
+O DEV hospedado tem projeto Sites e banco D1 separados. Ele não depende do Mac, de servidor local ou da rede Wi-Fi. O endereço HTTPS será registrado abaixo após a publicação confirmada.
+
+O acesso fica privado no ChatGPT Sites para o proprietário. O navegador do celular pode pedir a entrada na conta ChatGPT que é dona do projeto. Dentro do app não há cadastro ou senha de teste.
+
+O Worker ativa as APIs de teste apenas quando o ambiente desse Site tem `DOIS_INGRESSOS_HOSTED_DEV=1`. Não configure essa variável no projeto original. Os registros ficam no banco do DEV, não no histórico real. O build usa a mesma interface do projeto; duas resenhas e o redesenho ainda fazem parte das próximas etapas.
+
+Atualizações exigem build e publicação de uma nova versão nesse projeto DEV. Este ambiente ainda não é um pipeline automático de preview por PR. Nunca publique este checkout no projeto de produção.
+
 ## O que este modo oferece
 
 O modo `dev:mobile` serve a interface atual com catálogo público e APIs locais de teste. Não usa credenciais, Supabase ou o banco do site publicado. Uma faixa DEV identifica a interface. Este é o ponto de partida anterior ao redesenho.

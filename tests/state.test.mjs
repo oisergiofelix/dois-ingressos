@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { validateState, rebaseState, blankState } from '../app/server/state-model.ts';
+import { rebase } from '../public/cloud.js';
+const session=(id,movieId,notes='')=>({id,movieId,notes,createdAt:'2026-11-18T01:00:00Z',watchedOn:'2026-11-17',undoneAt:null});
+const ids=new Set([1,2,3]);
+test('rejects a movie outside the validated catalog',()=>assert.throws(()=>validateState({...blankState(),sessions:[session('one',999)]},ids)));
+test('rejects duplicate session IDs and oversized comments',()=>{assert.throws(()=>validateState({...blankState(),sessions:[session('one',1),session('one',2)]},ids));assert.throws(()=>validateState({...blankState(),sessions:[session('one',1,'x'.repeat(1201))]},ids))});
+test('concurrent sessions from two devices both survive rebasing',()=>{const base=blankState(),a={...base,sessions:[session('a',1)]},b={...base,sessions:[session('b',2)]};for(const merge of [rebaseState,rebase])assert.deepEqual(new Set(merge(base,a,b).sessions.map(s=>s.id)),new Set(['a','b']))});
+test('an unrelated remote comment is preserved when local session changes',()=>{const base={...blankState(),sessions:[session('a',1),session('b',2)]};const local=structuredClone(base),remote=structuredClone(base);local.sessions[0].notes='Nossa sessão';remote.sessions[1].notes='Outro aparelho';for(const merge of [rebaseState,rebase])assert.deepEqual(merge(base,local,remote).sessions.map(s=>s.notes),['Nossa sessão','Outro aparelho'])});
+test('undo is a soft update and preserves another device session',()=>{const base={...blankState(),sessions:[session('a',1)]},local=structuredClone(base),remote={...base,sessions:[...base.sessions,session('b',2)]};local.sessions[0].undoneAt='2026-11-18T01:05:00Z';const merged=rebase(base,local,remote);assert.equal(merged.sessions.length,2);assert.ok(merged.sessions.find(s=>s.id==='a').undoneAt);assert.equal(merged.sessions.find(s=>s.id==='b').undoneAt,null)});
+test('accepting a draw does not mark its film watched',()=>{const input={...blankState(),draws:[{id:'draw',movieId:1,createdAt:'2026-11-18T01:00:00Z',decision:'accepted',eligibleMovieIds:[1,2],filters:{}}],nextMovieId:1};const output=validateState(input,ids);assert.equal(output.sessions.length,0);assert.equal(output.nextMovieId,1)});

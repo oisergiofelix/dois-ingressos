@@ -29,3 +29,7 @@ Sair durante a projeção conclui a apresentação, preservando o resultado pend
 - Doze testes existentes de API/estado e verificação TypeScript passaram. Não são testes automáticos de motion.
 
 Ainda é necessário conferir a sensação de movimento e o áudio nos aparelhos reais do casal. Os testes de largura não substituem testes físicos em Safari e Chrome mobile.
+
+## Publicação
+
+Publicado no DEV em 6 de dezembro de 2026, versão 3. Commit Sites `484f9680d42564f7f75784c2e009188a89b96103`. Preparação e retomada do resultado conferidas no endereço externo após o deploy. Produção não foi alterada.

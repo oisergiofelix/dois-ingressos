@@ -2102,3 +2102,4 @@ body.reduce-motion .cinema * {
   border: 1.5px solid currentColor;
   background: var(--paper);
 }
+.wordmark > span{color:var(--ink)}.wordmark > span > span{color:var(--red)}

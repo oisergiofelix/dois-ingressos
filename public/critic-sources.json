@@ -1,0 +1,35 @@
+[
+  {
+    "movieId": 20,
+    "publication": "RogerEbert.com",
+    "author": "Brian Tallerico",
+    "date": "2019-09-07",
+    "language": "Inglês",
+    "theme": "Tom e desigualdade",
+    "url": "https://www.rogerebert.com/reviews/parasite-movie-review-2019",
+    "argument": "Tallerico destaca como a imprevisibilidade e o controle do tom permitem que o prazer de acompanhar o filme conviva com uma visão dolorosa da desigualdade. Para comparar: a mistura de diversão e desconforto também apareceu nas suas leituras?",
+    "verifiedAt": "2026-12-05"
+  },
+  {
+    "movieId": 20,
+    "publication": "Sight and Sound · BFI",
+    "author": "Trevor Johnston",
+    "date": "2020-02-04",
+    "language": "Inglês",
+    "theme": "Espaço e pertencimento",
+    "url": "https://www.bfi.org.uk/sight-and-sound/reviews/parasite-review-bong-joon-hos-masterfully-designed-crime-caper-comes-laced-with-satirical-venom",
+    "argument": "Johnston lê a arquitetura, as escadas e os diferentes pontos de vista das casas como parte da divisão social. O filme combina prazer narrativo e uma pergunta sobre pertencer. Para comparar: o espaço chamou sua atenção antes de ler essa crítica?",
+    "verifiedAt": "2026-12-05"
+  },
+  {
+    "movieId": 20,
+    "publication": "Cinemascope",
+    "author": "Eduardo Ferrarini",
+    "date": "2019-10-18",
+    "language": "Português",
+    "theme": "Gênero e exploração",
+    "url": "https://cinemascope.com.br/criticas/parasita/",
+    "argument": "Ferrarini valoriza a unidade construída entre comédia, suspense e drama e interpreta as relações entre as famílias pela exploração econômica. Para comparar: as mudanças de gênero aproximaram você do filme ou dificultaram seu envolvimento?",
+    "verifiedAt": "2026-12-05"
+  }
+]

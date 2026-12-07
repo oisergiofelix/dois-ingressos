@@ -66,7 +66,8 @@ let records = new Map(),
   conflicts = {},
   connected = false,
   flushing = false,
-  polling = false, refreshRequested = false;
+  polling = false,
+  refreshRequested = false;
 let view = "sessao",
   selectedSession = null,
   search = "",
@@ -243,18 +244,23 @@ function showConflict(id) {
   conflictId = id;
   const c = conflicts[id];
   const display = (r) => {
-    const d=r?.data || {};
-    if(r?.type==='review')return `${d.text || 'Sem texto.'}\n\nNota: ${d.rating ?? 'Sem nota'}\n${(d.comparisons||[]).map(c=>c.stance+' · '+c.note).join('\n')}`;
-    if(r?.type==='profile')return d.name;
-    if(r?.type==='session')return `${byId.get(d.movieId)?.title || 'Filme'}\n${d.watchedOn ? formatDate(d.watchedOn) : 'Ainda não assistido'}\n${d.revealedAt ? 'Opiniões reveladas' : 'Opiniões fechadas'}`;
-    return d.argument || d.publication || 'Registro da sessão';
+    const d = r?.data || {};
+    if (r?.type === "review")
+      return `${d.text || "Sem texto."}\n\nNota: ${d.rating ?? "Sem nota"}\n${(d.comparisons || []).map((c) => c.stance + " · " + c.note).join("\n")}`;
+    if (r?.type === "profile") return d.name;
+    if (r?.type === "session")
+      return `${byId.get(d.movieId)?.title || "Filme"}\n${d.watchedOn ? formatDate(d.watchedOn) : "Ainda não assistido"}\n${d.revealedAt ? "Opiniões reveladas" : "Opiniões fechadas"}`;
+    return d.argument || d.publication || "Registro da sessão";
   };
   $("#conflict-content").innerHTML =
     `<strong>Neste aparelho</strong><div class="conflict-version">${esc(display(c.local.record))}</div><strong>Salvo no servidor</strong><div class="conflict-version">${esc(display(c.remote))}</div>`;
   openDialog("#conflict-dialog");
 }
 async function refresh({ force = false, renderAfter = true } = {}) {
-  if (polling) { if(force) refreshRequested=true; return; }
+  if (polling) {
+    if (force) refreshRequested = true;
+    return;
+  }
   polling = true;
   const actor = profile;
   try {
@@ -271,7 +277,7 @@ async function refresh({ force = false, renderAfter = true } = {}) {
     updateProfile();
     const editing =
       drawing ||
-      (!!$("#draw-panel") && !$("#draw-panel").hidden) ||
+      (!!$("#draw-panel") && $("#draw-panel").open) ||
       document.activeElement?.matches("textarea,input,select") ||
       Object.values(pending).some((p) => p.actor === profile);
     if (
@@ -287,7 +293,10 @@ async function refresh({ force = false, renderAfter = true } = {}) {
         '<div class="error-state"><h2>Não foi possível conectar.</h2><p>Confira a conexão e tente novamente. Se o Sites pedir, entre na conta dona do Dev.</p><button class="button primary" data-action="retry">Tentar novamente</button></div>';
   } finally {
     polling = false;
-    if(refreshRequested){refreshRequested=false;void refresh({force:true});}
+    if (refreshRequested) {
+      refreshRequested = false;
+      void refresh({ force: true });
+    }
   }
 }
 function updateProfile() {
@@ -493,7 +502,7 @@ function drawPool() {
   );
 }
 function drawPanel() {
-  return `<section id="draw-panel" class="draw-panel" hidden aria-labelledby="draw-title"><div class="toolbar-row"><div><p class="eyebrow">SORTEIO</p><h2 id="draw-title">O que cabe hoje?</h2></div><button class="quiet" data-action="close-draw">Fechar sorteio</button></div><div class="draw-filters"><label>Tempo disponível<select id="draw-duration"><option value="">Sem limite</option>${[100, 120, 150].map((n) => `<option value="${n}" ${drawFilters.duration === String(n) ? "selected" : ""}>Até ${minutes(n)}</option>`).join("")}</select></label><label>Gênero<select id="draw-genre"><option value="">Qualquer gênero</option>${[
+  return `<dialog id="draw-panel" class="cinema" aria-labelledby="draw-title"><header class="cinema-header"><span class="cinema-brand"><i aria-hidden="true"></i> DOIS INGRESSOS</span><span class="cinema-step" id="cinema-step">01 / PREPARAR A SESSÃO</span><div><button class="cinema-icon" data-action="cinema-fullscreen" aria-label="Expandir para tela cheia" ${document.fullscreenEnabled ? "" : "hidden"}>⛶</button><button class="cinema-icon" data-action="close-draw" aria-label="Sair do sorteio">✕</button></div></header><div class="cinema-setup" id="cinema-setup"><div class="cinema-intro"><p class="eyebrow">${esc(names().p1.toUpperCase())} + ${esc(names().p2.toUpperCase())} · SESSÃO PARTICULAR</p><h2 id="draw-title">Qual vai ser<br>o filme de hoje<span>?</span></h2><p>Escolham o que cabe na noite.<br>O próximo filme fica por conta da sorte.</p><div class="cinema-preview" id="cinema-preview" aria-hidden="true"></div></div><div class="cinema-console"><p class="eyebrow">ANTES DE APAGAR AS LUZES</p><div class="draw-filters"><label>Tempo disponível<select id="draw-duration"><option value="">A noite está livre</option>${[100, 120, 150].map((n) => `<option value="${n}" ${drawFilters.duration === String(n) ? "selected" : ""}>Até ${minutes(n)}</option>`).join("")}</select></label><label>Gênero<select id="draw-genre"><option value="">Deixar em aberto</option>${[
     ...new Set(movies.flatMap((m) => m.genres)),
   ]
     .sort()
@@ -503,27 +512,55 @@ function drawPanel() {
     )
     .join(
       "",
-    )}</select></label><label class="checkbox"><input id="draw-rewatch" type="checkbox" ${drawFilters.rewatch ? "checked" : ""}> Incluir filmes já assistidos</label></div><details><summary>Serviços de assinatura · seleção múltipla</summary><div class="filter-chips">${providers()
+    )}</select></label></div><details class="cinema-services"><summary>Onde vocês assinam <span>opcional</span></summary><div class="cinema-provider-list">${providers()
     .map(
       (p) =>
         `<label class="checkbox"><input type="checkbox" name="draw-provider" value="${esc(p)}" ${drawFilters.providers.includes(p) ? "checked" : ""}>${esc(p)}</label>`,
     )
     .join(
       "",
-    )}</div><p class="fine">Disponibilidade do catálogo no Brasil. Confira a data e o serviço antes de assistir.</p></details><p id="pool-count" class="catalog-count">${drawPool().length} candidatos</p><div id="draw-result-area"></div><div class="draw-controls"><button class="button primary" id="draw-button" data-action="draw">Sortear entre os candidatos</button><button class="quiet" data-action="reset-draw">Reiniciar rodada e filtros</button></div></section>`;
+    )}</div><p class="fine">Catálogo Brasil. Confiram a disponibilidade no serviço.</p></details><label class="checkbox cinema-rewatch"><input id="draw-rewatch" type="checkbox" ${drawFilters.rewatch ? "checked" : ""}> Pode ser um filme que já vimos</label><div class="cinema-pool"><strong id="pool-number">${drawPool().length}</strong><p id="pool-count" role="status">filmes nesta seleção</p></div><button class="button primary cinema-launch" id="draw-button" data-action="draw">Sortear nosso filme <span aria-hidden="true">▶</span></button><button class="quiet" data-action="reset-draw">Limpar filtros e recomeçar</button></div></div><div id="draw-result-area" class="cinema-screen"></div><footer class="cinema-footer"><span>DOIS INGRESSOS / SORTEADOR</span><button class="quiet cinema-sound" data-action="cinema-sound" aria-pressed="${storage.get("dois-ingressos:cinema-sound", false)}">${storage.get("dois-ingressos:cinema-sound", false) ? "Som ligado" : "Som desligado"}</button></footer></dialog>`;
+}
+let drawReturnFocus = null;
+function updateCinemaPool() {
+  const pool = drawPool();
+  if (!$("#pool-count")) return;
+  $("#pool-count").textContent =
+    pool.length === 0
+      ? "Nenhum filme. Retirem um filtro ou recomecem."
+      : pool.length === 1
+        ? "filme nesta seleção"
+        : "filmes nesta seleção";
+  $("#pool-number").textContent = pool.length;
+  $("#draw-button").disabled = !pool.length;
+  $("#cinema-preview").innerHTML = pool
+    .slice(0, 7)
+    .map((m) => `<img src="${poster(m, 185)}" alt="">`)
+    .join("");
 }
 function openDraw() {
-  if (!$("#draw-panel")) {
-    location.hash = "sessao";
-    setTimeout(openDraw, 50);
-    return;
-  }
-  $("#draw-panel").hidden = false;
-  $("#draw-panel").scrollIntoView({
-    behavior: reduced() ? "instant" : "smooth",
-    block: "start",
-  });
+  const panel = $("#draw-panel");
+  if (!panel) return;
+  drawReturnFocus = document.activeElement;
+  if (!panel.open) panel.showModal();
+  document.body.classList.add("cinema-open");
+  storage.set("dois-ingressos:cinema-open", true);
+  panel.oncancel = (event) => {
+    event.preventDefault();
+    exitDraw();
+  };
+  updateCinemaPool();
   if (drawPending) drawResult(drawPending);
+}
+function exitDraw() {
+  if (drawing) finishDraw();
+  const panel = $("#draw-panel");
+  if (document.fullscreenElement === panel)
+    void document.exitFullscreen().catch(() => {});
+  panel?.close();
+  document.body.classList.remove("cinema-open");
+  storage.set("dois-ingressos:cinema-open", false);
+  drawReturnFocus?.focus?.();
 }
 const reduced = () =>
   storage.get("dois-ingressos:reduced", false) ||
@@ -535,6 +572,29 @@ function randomIndex(n) {
     crypto.getRandomValues(a);
   } while (a[0] >= limit);
   return a[0] % n;
+}
+let cinemaAudio = null;
+function cinemaTone(reveal = false) {
+  if (!storage.get("dois-ingressos:cinema-sound", false) || document.hidden)
+    return;
+  try {
+    cinemaAudio ||= new (window.AudioContext || window.webkitAudioContext)();
+    void cinemaAudio.resume();
+    const t = cinemaAudio.currentTime;
+    for (const [i, f] of (reveal ? [220, 330] : [110]).entries()) {
+      const o = cinemaAudio.createOscillator(),
+        g = cinemaAudio.createGain();
+      o.type = "sine";
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0, t + i * 0.12);
+      g.gain.linearRampToValueAtTime(0.025, t + i * 0.12 + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.12 + 0.5);
+      o.connect(g);
+      g.connect(cinemaAudio.destination);
+      o.start(t + i * 0.12);
+      o.stop(t + i * 0.12 + 0.55);
+    }
+  } catch {}
 }
 function startDraw() {
   if (drawing) return;
@@ -548,11 +608,16 @@ function startDraw() {
   }
   const pool = drawPool();
   if (!pool.length) {
+    $("#cinema-setup").hidden = false;
+    $("#draw-panel").dataset.scene = "setup";
+    $("#draw-result-area").innerHTML = "";
+    updateCinemaPool();
     notice("Nenhum candidato. Retire um filtro ou reinicie a rodada.");
     return;
   }
   if (drawing) return;
   drawing = true;
+  cinemaTone();
   $("#draw-button").disabled = true;
   const m = pool[randomIndex(pool.length)];
   const record = {
@@ -569,38 +634,58 @@ function startDraw() {
   };
   queueRecord("draw", record.id, record.data);
   drawPending = record;
+  $("#cinema-setup").hidden = true;
+  $("#draw-panel").dataset.scene = "drawing";
+  $("#cinema-step").textContent = "02 / LUZES APAGADAS";
+  const cards = Array.from({ length: 19 }, (_, i) =>
+    i === 17 ? m : pool[(i + 3) % pool.length],
+  );
   $("#draw-result-area").innerHTML =
-    '<div class="draw-roulette"><div><p class="eyebrow">ESCOLHENDO ENTRE ' +
-    pool.length +
-    ' FILMES</p><strong id="roulette-title">Sorteando…</strong><button class="quiet" data-action="skip-draw" style="color:white">Ver resultado agora</button></div></div>';
+    `<div class="projection" aria-label="Sorteio em andamento"><div class="projector-beam" aria-hidden="true"></div><p class="eyebrow">ENTRE ${pool.length} FILMES, UM PARA ESTA NOITE</p><div class="film-window" aria-hidden="true"><div class="film-track">${cards.map((f) => `<div class="film-frame"><img src="${poster(f)}" alt=""></div>`).join("")}</div></div><div class="projection-bottom"><span role="status">Preparando a sessão…</span><button class="button secondary" data-action="skip-draw">Ver resultado agora</button></div></div>`;
   if (reduced()) {
     finishDraw();
     return;
   }
-  let n = 0;
-  drawInterval = setInterval(() => {
-    const title = $("#roulette-title");
-    if (title) title.textContent = pool[n++ % pool.length].title;
-  }, 130);
-  drawTimer = setTimeout(finishDraw, 1800);
+  const track = $(".film-track");
+  const frame = $(".film-frame");
+  const step = frame.getBoundingClientRect().width + 20;
+  const offset = 17 * step;
+  track.animate(
+    [{ transform: "translateX(0)" }, { transform: `translateX(-${offset}px)` }],
+    { duration: 2800, easing: "cubic-bezier(.12,.65,.16,1)", fill: "forwards" },
+  );
+  drawTimer = setTimeout(finishDraw, 2900);
 }
 function finishDraw() {
   clearTimeout(drawTimer);
   clearInterval(drawInterval);
   drawing = false;
   if ($("#draw-button")) $("#draw-button").disabled = false;
-  if (drawPending) drawResult(drawPending);
+  if (drawPending) {
+    drawResult(drawPending);
+    cinemaTone(true);
+  }
 }
 function drawResult(d) {
   const m = byId.get(d.data.movieId);
   if (!m || !$("#draw-result-area")) return;
+  $("#cinema-setup").hidden = true;
+  $("#draw-panel").dataset.scene = "result";
+  $("#cinema-step").textContent = "03 / O FILME DA NOITE";
+  const background = safeUrl(m.backdrop_url || m.poster_url);
   $("#draw-result-area").innerHTML =
-    `<div class="draw-result fade-in"><img src="${poster(m, 154)}" alt=""><div><p class="eyebrow">O FILME SORTEADO</p><h3>${esc(m.title)}</h3><span class="fine">${m.release_year} · ${minutes(m.runtime_minutes)}</span><div class="actions"><button class="button primary" data-action="accept-draw">Vamos assistir</button><button class="button secondary" data-action="reject-draw">Outro filme</button><button class="quiet" data-action="detail" data-movie="${m.id}">Ver ficha</button></div></div></div>`;
+    `<div class="cinema-reveal"><img class="reveal-backdrop" src="${background}" alt=""><div class="reveal-shade"></div><div class="reveal-poster"><img src="${poster(m, 500)}" alt="Pôster de ${esc(m.title)}"></div><div class="reveal-copy"><p class="eyebrow">O ACASO ESCOLHEU</p><h2 tabindex="-1" id="revealed-title">${esc(m.title)}</h2><div class="reveal-meta"><span>${m.release_year}</span><span>${minutes(m.runtime_minutes)}</span><span>${esc(m.genres.slice(0, 2).join(" / "))}</span></div><p class="reveal-synopsis">${esc(m.synopsis)}</p><div class="reveal-actions"><button class="button primary" data-action="accept-draw">É esse. Vamos assistir.</button><button class="button secondary" data-action="detail" data-movie="${m.id}">Ficha e onde assistir</button></div><div class="reveal-alternatives"><button class="quiet" data-action="reject-draw">Tentar outro filme</button><button class="quiet" data-action="cinema-adjust">Ajustar a seleção</button></div><p class="reveal-note">${d.data.candidates.length} candidatos · filmes recusados saem desta rodada</p></div></div>`;
   announce("Filme sorteado: " + m.title);
+  if ($("#draw-panel").open)
+    $("#revealed-title").focus({ preventScroll: true });
 }
-function planFilm(movieId) {
+
+function planFilm(movieId, onChosen = () => {}) {
   const active = entries("session").find((s) => s.data.status === "planned");
   const create = () => {
+    onChosen();
+    document.body.classList.remove("cinema-open");
+    storage.set("dois-ingressos:cinema-open", false);
     if (active)
       queueRecord("session", active.id, { ...active.data, status: "archived" });
     const id = "session:" + uid();
@@ -706,7 +791,7 @@ function bindPage() {
       rewatch: $("#draw-rewatch").checked,
       providers: $$("[name=draw-provider]:checked").map((e) => e.value),
     };
-    $("#pool-count").textContent = drawPool().length + " candidatos";
+    updateCinemaPool();
   };
   for (const selector of [
     "#draw-duration",
@@ -740,31 +825,59 @@ const actions = {
   reload: () => location.reload(),
   retry: () => void refresh({ force: true }),
   "open-draw": openDraw,
-  "close-draw": () => {
-    if (!drawing) $("#draw-panel").hidden = true;
+  "close-draw": exitDraw,
+  "cinema-sound": (el) => {
+    const on = !storage.get("dois-ingressos:cinema-sound", false);
+    storage.set("dois-ingressos:cinema-sound", on);
+    el.textContent = on ? "Som ligado" : "Som desligado";
+    el.setAttribute("aria-pressed", String(on));
+    if (on) cinemaTone();
+  },
+  "cinema-fullscreen": () => {
+    const p = $("#draw-panel");
+    if (document.fullscreenElement)
+      void document.exitFullscreen().catch(() => {});
+    else
+      void p
+        .requestFullscreen?.()
+        .catch(() =>
+          notice("Use a tela expandida do sorteio neste navegador."),
+        );
+  },
+  "cinema-adjust": () => {
+    finishDraw();
+    $("#draw-panel").dataset.scene = "setup";
+    $("#cinema-setup").hidden = false;
+    $("#draw-result-area").innerHTML = "";
+    $("#cinema-step").textContent = "01 / PREPARAR A SESSÃO";
+    updateCinemaPool();
+    $("#draw-duration").focus();
   },
   draw: startDraw,
   "skip-draw": finishDraw,
   "reset-draw": () => {
     finishDraw();
+    if (drawPending)
+      queueRecord("draw", drawPending.id, {
+        ...drawPending.data,
+        decision: "rejected",
+      });
     rejected.clear();
     drawRound = uid();
     storage.set("dois-ingressos:draw-round", drawRound);
     drawFilters = { genre: "", duration: "", providers: [], rewatch: false };
     drawPending = null;
+    exitDraw();
     render();
     openDraw();
   },
   "accept-draw": () => {
-    if (drawPending) {
-      queueRecord("draw", drawPending.id, {
-        ...drawPending.data,
-        decision: "accepted",
-      });
-      const movieId = drawPending.data.movieId;
+    if (!drawPending) return;
+    const d = drawPending;
+    planFilm(d.data.movieId, () => {
+      queueRecord("draw", d.id, { ...d.data, decision: "accepted" });
       drawPending = null;
-      planFilm(movieId);
-    }
+    });
   },
   "reject-draw": () => {
     if (drawPending) {
@@ -774,7 +887,7 @@ const actions = {
         decision: "rejected",
       });
       drawPending = null;
-      $("#pool-count").textContent = drawPool().length + " candidatos";
+      updateCinemaPool();
       $("#draw-result-area").innerHTML = "";
       startDraw();
     }
@@ -982,7 +1095,7 @@ $("#conflict-dialog").addEventListener("cancel", (event) =>
 $("#conflict-local").addEventListener("click", () => resolveConflict(true));
 $("#conflict-remote").addEventListener("click", () => resolveConflict(false));
 window.addEventListener("hashchange", () => {
-  if (drawing) finishDraw();
+  if ($("#draw-panel")?.open) exitDraw();
   render();
   window.scrollTo({ top: 0, behavior: "instant" });
 });
@@ -1041,6 +1154,7 @@ async function boot() {
         )
         .map((d) => d.data.movieId),
     );
+    if (storage.get("dois-ingressos:cinema-open", false)) openDraw();
     void flush();
   } catch {
     syncLabel("Não foi possível carregar", "error");
